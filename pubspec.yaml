@@ -1,0 +1,74 @@
+name: sarifle
+description: A new Flutter project.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=2.19.2 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.2
+  cloud_firestore: ^6.1.0
+  firebase_auth: ^6.1.2
+  firebase_storage: ^13.0.4
+  flutter_rating_bar: ^4.0.1
+  flutter_riverpod: ^2.3.3
+  flutter_staggered_grid_view: ^0.6.2
+  flutter_svg: ^2.0.4
+  gap: ^3.0.1
+  url_launcher: ^6.3.2
+  image_picker: ^1.2.1
+  lottie: ^2.3.2
+  carousel_slider: ^5.1.1
+  smooth_page_indicator: ^2.0.1
+  flutter_launcher_icons: ^0.14.4
+  shared_preferences: ^2.5.4
+  firebase_core: ^4.3.0
+  firebase_messaging: ^16.1.0
+  flutter_local_notifications: ^19.5.0
+  http: ^1.6.0
+  cached_network_image: ^3.4.1
+  geolocator: ^14.0.2
+  flutter_phone_direct_caller: ^2.2.1
+  intl: ^0.20.2
+  device_preview: ^1.3.1
+  google_maps_flutter: ^2.14.0
+  location: ^8.0.1
+  firebase_app_check: ^0.4.1+4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/laptops/login.png"
+  min_sdk_android: 21
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/general/
+    - assets/products/
+    - assets/laptops/
+    - assets/laptops/login.png
+    - assets/laptops/women.jpg
+    - assets/laptops/kids.jpg
+    - assets/laptops/electronics.jpg
+    - assets/laptops/men.jpg
+    - assets/laptops/shoes.jpg
+    - assets/laptops/jwelery.jpg
+    - assets/laptops/baby.jpg
+    - assets/products/loginsawir.jpg
+    - "assets/products/Delivery guy.json"
+    - assets/products/Ecommerce.json
+    - assets/laptops/Ecommerce.json
+    - assets/laptops/Laptop.json
+    - assets/products/success.json
+    - assets/laptops/E-commerce.json
+    - "assets/products/Call Center Support Lottie Animation.json"

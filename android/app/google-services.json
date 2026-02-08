@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "804644282422",
+    "project_id": "sarifle-11095",
+    "storage_bucket": "sarifle-11095.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:804644282422:android:2241c914fa2ac562cbb897",
+        "android_client_info": {
+          "package_name": "com.example.sarifle"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "804644282422-77f9rg352u2dgdc63gjr2m8gt8j4sk48.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.sarifle",
+            "certificate_hash": "07edeec33ba507dd6376fba305741307af64aef3"
+          }
+        },
+        {
+          "client_id": "804644282422-o79436pj79gihjors5uiverkk45scskl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBr65c4Q-Xl25I7oq_sNynv5zAJ4RWk2hA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "804644282422-o79436pj79gihjors5uiverkk45scskl.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "804644282422-j463ncv3r7bnoavlrp60dl1vultqj07d.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.sarifle"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
