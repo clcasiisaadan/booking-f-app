@@ -1,80 +1,122 @@
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sarifle/model/product_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// 1. Samee Provider dhagaysta isbeddelka qofka (Auth State)
+final authStateProvider = StreamProvider<User?>((ref) {
+  return FirebaseAuth.instance.authStateChanges();
+});
+
 class ItemBagNotifier extends StateNotifier<List<ProductModel>> {
-  // Marka hore liisku waa madhan yahay, kadibna wuxuu soo ridaa wixii kaydsan
-  ItemBagNotifier() : super([]) {
-    _loadCartFromStorage();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final String? userId;
+
+  ItemBagNotifier(this.userId) : super([]) {
+    _loadCartFromFirebase();
   }
 
-  // 1. ➕ Add new item / Kordhi QTY
-  void addNewItemBag(ProductModel productModel) {
-    final isItemInBag = state.any((item) => item.pid == productModel.pid);
+  // ➕ Add new item / Kordhi QTY (Firebase)
+  Future<void> addNewItemBag(ProductModel productModel) async {
+    if (userId == null) return;
 
-    if (isItemInBag) {
-      // HADDII AY JIRTO: KORDHI QTY-GA
-      state = [
-        for (final item in state)
-          if (item.pid == productModel.pid)
-            item.copyWith(qty: item.qty + productModel.qty)
-          else
-            item,
-      ];
+    final cartRef = _firestore.collection('carts').doc(userId).collection('items');
+    final docRef = cartRef.doc(productModel.pid.toString());
+
+    final doc = await docRef.get();
+
+    if (doc.exists) {
+      int currentQty = doc.data()?['qty'] ?? 0;
+      await docRef.update({'qty': currentQty + productModel.qty});
     } else {
-      // HADDII AYSAN JIRIN: Ku dar alaabta cusub
-      state = [...state, productModel];
+      await docRef.set(productModel.toJson());
     }
-    _saveCartToStorage(); // Kaydi markasta oo isbeddel dhaco
+    
+    await _loadCartFromFirebase();
   }
 
-  // ➖ Remove item
-  void removeItem(int pid) {
-    state = state.where((product) => product.pid != pid).toList();
-    _saveCartToStorage();
+  // ➖ Remove item (Firebase)
+  Future<void> removeItem(int pid) async {
+    if (userId == null) return;
+
+    await _firestore
+        .collection('carts')
+        .doc(userId)
+        .collection('items')
+        .doc(pid.toString())
+        .delete();
+
+    await _loadCartFromFirebase();
   }
 
-  // ➕ Kordhinta QTY ee gudaha Cart-ka
-  void incrementQty(int pid) {
-    state = [
-      for (final product in state)
-        if (product.pid == pid)
-          product.copyWith(qty: product.qty + 1)
-        else
-          product,
-    ];
-    _saveCartToStorage();
+  // ➕ Kordhinta QTY (Firebase logic)
+  Future<void> incrementQty(int pid) async {
+    if (userId == null) return;
+
+    final docRef = _firestore.collection('carts').doc(userId).collection('items').doc(pid.toString());
+    await docRef.update({'qty': FieldValue.increment(1)});
+    
+    await _loadCartFromFirebase();
   }
 
-  // ➖ Dhimista QTY ee gudaha Cart-ka
-  void decreaseQty(int pid) {
-    state = [
-      for (final product in state)
-        if (product.pid == pid && product.qty > 1)
-          product.copyWith(qty: product.qty - 1)
-        else
-          product,
-    ];
-    _saveCartToStorage();
+  // ➖ Dhimista QTY (Firebase logic)
+  Future<void> decreaseQty(int pid) async {
+    if (userId == null) return;
+
+    final docRef = _firestore.collection('carts').doc(userId).collection('items').doc(pid.toString());
+    final doc = await docRef.get();
+
+    if (doc.exists && (doc.data()?['qty'] ?? 1) > 1) {
+      await docRef.update({'qty': FieldValue.increment(-1)});
+      await _loadCartFromFirebase();
+    }
   }
 
   // =========================================================================
-  // 💾 KAYDINTA (LOCAL STORAGE)
+  // ✨ WIXII KA DHIMMANAA (UI WRAPPERS)
   // =========================================================================
 
-  Future<void> _saveCartToStorage() async {
-    final prefs = await SharedPreferences.getInstance();
-    final String encodedData = jsonEncode(state.map((item) => item.toJson()).toList());
-    await prefs.setString('user_cart_data', encodedData);
+  void increaseItemQty(int pid) {
+    incrementQty(pid);
   }
 
-  Future<void> _loadCartFromStorage() async {
-    final prefs = await SharedPreferences.getInstance();
-    final String? cartString = prefs.getString('user_cart_data');
-    if (cartString != null) {
-      final List<dynamic> decodedData = jsonDecode(cartString);
-      state = decodedData.map((item) => ProductModel.fromJson(item)).toList();
+  void decreaseItemQty(int pid) {
+    decreaseQty(pid);
+  }
+
+  // 🗑️ Masax Cart-ka (Marka dalabka la gudbiyo)
+  Future<void> clearCart() async {
+    if (userId == null) return;
+    
+    final items = await _firestore.collection('carts').doc(userId).collection('items').get();
+    
+    WriteBatch batch = _firestore.batch();
+    for (var doc in items.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
+    
+    state = [];
+  }
+
+  // 🔥 FIREBASE LOADING (USER-SPECIFIC)
+  Future<void> _loadCartFromFirebase() async {
+    if (userId == null) {
+      state = [];
+      return;
+    }
+
+    try {
+      final snapshot = await _firestore
+          .collection('carts')
+          .doc(userId)
+          .collection('items')
+          .get();
+
+      // Waxaan isticmaalnay fromMap si uu u waafaqsanaado qaabdhismeedka Model-kaaga
+      state = snapshot.docs.map((doc) => ProductModel.fromMap(doc.data(), doc.id)).toList();
+    } catch (e) {
+      print("Error loading cart: $e");
     }
   }
 }
@@ -83,12 +125,13 @@ class ItemBagNotifier extends StateNotifier<List<ProductModel>> {
 // 🚀 PROVIDERS
 // =========================================================================
 
-final itemBagProvider =
-    StateNotifierProvider<ItemBagNotifier, List<ProductModel>>((ref) {
-  return ItemBagNotifier();
+final itemBagProvider = StateNotifierProvider<ItemBagNotifier, List<ProductModel>>((ref) {
+  final authState = ref.watch(authStateProvider);
+  final user = authState.value;
+
+  return ItemBagNotifier(user?.uid);
 });
 
-// 💰 Qiimaha Guud (Xisaabinta Tooska ah)
 final priceCalcProvider = Provider<double>((ref) {
   final itemBag = ref.watch(itemBagProvider);
   return itemBag.fold(0, (sum, item) => sum + (item.price * item.qty));

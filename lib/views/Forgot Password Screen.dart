@@ -28,13 +28,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     setState(() => loading = true);
 
     // Wicitaanka AuthService
-    String? res = await AuthService().resetPassword(emailController.text.trim());
+    String? res =
+        await AuthService().resetPassword(emailController.text.trim());
 
     if (!mounted) return;
     setState(() => loading = false);
 
-    final message = res ?? "Link-ga dib u dejinta password-ka waxaa loogu soo diray email-kaaga.";
-    
+    final message = res ??
+        "Link-ga dib u dejinta password-ka waxaa loogu soo diray email-kaaga.";
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -73,7 +75,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 40),
-              
+
               /// 🔵 ICON QAYBTA SARE
               Center(
                 child: Container(
@@ -89,9 +91,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   ),
                 ),
               ),
-              
+
               const SizedBox(height: 40),
-              
+
               Text(
                 "Forgot Your Password?",
                 textAlign: TextAlign.center,
@@ -107,9 +109,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 15, color: Colors.grey, height: 1.5),
               ),
-              
+
               const SizedBox(height: 40),
-              
+
               /// EMAIL FIELD
               TextFormField(
                 controller: emailController,
@@ -147,9 +149,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   return null;
                 },
               ),
-              
+
               const SizedBox(height: 40),
-              
+
               /// BUTTON
               SizedBox(
                 height: 55,
@@ -173,11 +175,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         )
                       : const Text(
                           "SEND RESET LINK",
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                 ),
               ),
-              
+
               const SizedBox(height: 30),
             ],
           ),

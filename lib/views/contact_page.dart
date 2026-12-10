@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_phone_direct_caller/flutter_phone_direct_caller.dart';
 
 void main() => runApp(const OurStoreLottieApp());
 
@@ -12,38 +13,32 @@ class OurStoreLottieApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        useMaterial3: true, 
+        useMaterial3: true,
         fontFamily: 'Poppins',
       ),
-      home: const LottieContactPage(),
+      home: LottieContactPage(),
     );
   }
 }
 
 class LottieContactPage extends StatelessWidget {
-  const LottieContactPage({super.key});
+  LottieContactPage({super.key});
 
-  final Color brandPurple = const Color(0xFF813565);
-  // Lambarkaaga halkan ayaan ku xidhay
-  final String myPhoneNumber = "0636229379";
+  // Midabada Cagaarka ah ee la jaanqaadaya app-kaaga
+  final Color primaryGreen = const Color(0xFF1B5E20);
+  final Color lightGreen = const Color(0xFF2E7D32);
+  
+  // Lambarkaada oo leh code-ka dalka (+252)
+  final String myPhoneNumber = "+252636229379";
 
-  // Function-ka Wicitaanka (Call)
-  Future<void> _makeCall(String phoneNumber) async {
-    final Uri url = Uri(scheme: 'tel', path: phoneNumber);
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url);
-    } else {
-      debugPrint("Ma furi karo call-ka");
-    }
+  // Function-ka Wicitaanka Tooska ah (Direct Call)
+  Future<void> _makeDirectCall(String phoneNumber) async {
+    await FlutterPhoneDirectCaller.callNumber(phoneNumber);
   }
 
   // Function-ka WhatsApp-ka
   Future<void> _openWhatsApp(String phoneNumber) async {
-    // Waxaan u bedelay qaabka caalamiga ah si uu WhatsApp u aqoonsado
-    String cleanNumber = phoneNumber.startsWith('0') 
-        ? "252${phoneNumber.substring(1)}" 
-        : phoneNumber;
-        
+    String cleanNumber = phoneNumber.replaceAll('+', '');
     final String url = "https://wa.me/$cleanNumber";
     final Uri uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
@@ -56,7 +51,7 @@ class LottieContactPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF0F2F5),
+      backgroundColor: const Color(0xFFF4F8F4),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -64,7 +59,7 @@ class LottieContactPage extends StatelessWidget {
             expandedHeight: 280,
             pinned: true,
             stretch: true,
-            backgroundColor: brandPurple,
+            backgroundColor: primaryGreen,
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(40)),
             ),
@@ -72,7 +67,7 @@ class LottieContactPage extends StatelessWidget {
               background: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [brandPurple, brandPurple.withOpacity(0.8)],
+                    colors: [primaryGreen, lightGreen],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -81,27 +76,47 @@ class LottieContactPage extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(top: 40),
                     child: Lottie.asset(
-                      'assets/products/Call Center Support Lottie Animation.json', 
+                      'assets/products/Call Center Support Lottie Animation.json',
                       height: 180,
                       fit: BoxFit.contain,
-                      repeat: true, 
+                      repeat: true,
                     ),
                   ),
                 ),
               ),
-              title: const Text("Contact Us", 
-                style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+              title: const Text(
+                "Contact Us",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  letterSpacing: 0.5,
+                ),
+              ),
               centerTitle: true,
             ),
           ),
-
           SliverPadding(
             padding: const EdgeInsets.all(20),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                _buildModernCard("Hargeisa Center", "Xarunta weyn ee caasimadda", Icons.location_on, myPhoneNumber),
-                _buildModernCard("Burco Branch", "Gobolka Togdheer", Icons.storefront, myPhoneNumber),
-                _buildModernCard("Boorama Office", "Gobolka Awdal", Icons.business_rounded, myPhoneNumber),
+                _buildModernCard(
+                  "Hargeisa Center",
+                  "Xarunta weyn ee caasimadda",
+                  Icons.location_on,
+                  myPhoneNumber,
+                ),
+                _buildModernCard(
+                  "Burco Branch",
+                  "Gobolka Togdheer",
+                  Icons.storefront,
+                  myPhoneNumber,
+                ),
+                _buildModernCard(
+                  "Boorama Office",
+                  "Gobolka Awdal",
+                  Icons.business_rounded,
+                  myPhoneNumber,
+                ),
                 const SizedBox(height: 50),
               ]),
             ),
@@ -111,7 +126,8 @@ class LottieContactPage extends StatelessWidget {
     );
   }
 
-  Widget _buildModernCard(String title, String desc, IconData icon, String phone) {
+  Widget _buildModernCard(
+      String title, String desc, IconData icon, String phone) {
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       decoration: BoxDecoration(
@@ -119,7 +135,7 @@ class LottieContactPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(25),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: primaryGreen.withOpacity(0.06),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -132,21 +148,44 @@ class LottieContactPage extends StatelessWidget {
             leading: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: brandPurple.withOpacity(0.1),
+                color: primaryGreen.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(15),
               ),
-              child: Icon(icon, color: brandPurple),
+              child: Icon(icon, color: primaryGreen),
             ),
-            title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-            subtitle: Text(desc, style: const TextStyle(color: Colors.grey)),
+            title: Text(
+              title,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: Colors.black87,
+              ),
+            ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                desc,
+                style: TextStyle(color: Colors.grey[600], fontSize: 13),
+              ),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
-            child: Row(
+            child: Row( // Note: keep standard Row child property syntax
               children: [
-                _actionBtn(Icons.call, "Wac", brandPurple, () => _makeCall(phone)),
+                _actionBtn(
+                  Icons.call,
+                  "Wac",
+                  primaryGreen,
+                  () => _makeDirectCall(phone),
+                ),
                 const SizedBox(width: 12),
-                _actionBtn(Icons.chat_bubble, "WhatsApp", const Color(0xFF25D366), () => _openWhatsApp(phone)),
+                _actionBtn(
+                  Icons.chat_bubble,
+                  "WhatsApp",
+                  const Color(0xFF25D366),
+                  () => _openWhatsApp(phone),
+                ),
               ],
             ),
           ),
@@ -155,7 +194,8 @@ class LottieContactPage extends StatelessWidget {
     );
   }
 
-  Widget _actionBtn(IconData icon, String label, Color color, VoidCallback onTap) {
+  Widget _actionBtn(
+      IconData icon, String label, Color color, VoidCallback onTap) {
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
@@ -165,7 +205,11 @@ class LottieContactPage extends StatelessWidget {
             color: color,
             borderRadius: BorderRadius.circular(15),
             boxShadow: [
-              BoxShadow(color: color.withOpacity(0.2), blurRadius: 10, offset: const Offset(0, 5))
+              BoxShadow(
+                color: color.withOpacity(0.25),
+                blurRadius: 10,
+                offset: const Offset(0, 5),
+              ),
             ],
           ),
           child: Row(
@@ -173,7 +217,14 @@ class LottieContactPage extends StatelessWidget {
             children: [
               Icon(icon, color: Colors.white, size: 18),
               const SizedBox(width: 8),
-              Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
             ],
           ),
         ),

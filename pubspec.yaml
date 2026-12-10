@@ -37,6 +37,10 @@ dependencies:
   google_maps_flutter: ^2.14.0
   location: ^8.0.1
   firebase_app_check: ^0.4.1+4
+  pdf: ^3.11.3
+  printing: ^5.14.2
+  google_sign_in: ^7.2.0
+  dropdown_search: ^7.0.0
 
 dev_dependencies:
   flutter_test:
@@ -44,9 +48,9 @@ dev_dependencies:
   flutter_lints: ^2.0.0
 
 flutter_launcher_icons:
-  android: "launcher_icon"
+  android: "ic_launcher"
   ios: true
-  image_path: "assets/laptops/login.png"
+  image_path: "assets/products/Garoon.png"
   min_sdk_android: 21
 
 flutter:
@@ -56,19 +60,47 @@ flutter:
     - assets/general/
     - assets/products/
     - assets/laptops/
-    - assets/laptops/login.png
+    - assets/laptops/telesom.png
+    - assets/laptops/image.png
     - assets/laptops/women.jpg
     - assets/laptops/kids.jpg
+    - assets/laptops/somtel.jpg
     - assets/laptops/electronics.jpg
     - assets/laptops/men.jpg
     - assets/laptops/shoes.jpg
+    - assets/women/bags.jpg
+    - assets/women/bags1.jpg
+    - assets/women/bags2.jpg
+    - assets/women/buits.jpeg
+    - assets/women/shoes.jpg
+    - assets/women/xijaab.jpg
+    - assets/women/cabaya.jpg
+    - assets/women/shoes1.jpg
     - assets/laptops/jwelery.jpg
+    - assets/women/toob.jpg
+    - assets/women/dress.jpg
+    - assets/women/toobcas.jpg
+    - assets/children/child.jpg
+    - assets/children/child1.jpg
+    - assets/children/kidstoys.jpg
+    - assets/children/kidsbool.jpg
+    - assets/children/bool.jpg
+    - assets/children/iswata.jpg
+    - assets/children/kidsshirt.jpg
+    - assets/children/kidsplay.jpg
+    - assets/children/toob.jpg
     - assets/laptops/baby.jpg
+    - assets/products/players.jpg
+    - assets/products/leg.jpg
+    - assets/products/hand.jpg
+    - assets/products/kubad.jpg
     - assets/products/loginsawir.jpg
     - "assets/products/Delivery guy.json"
     - assets/products/Ecommerce.json
+    - assets/products/Garoon.png
     - assets/laptops/Ecommerce.json
     - assets/laptops/Laptop.json
     - assets/products/success.json
     - assets/laptops/E-commerce.json
     - "assets/products/Call Center Support Lottie Animation.json"
+    - assets/products/FOOTBALL OLE.json

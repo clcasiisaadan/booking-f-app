@@ -16,21 +16,7 @@ class _AdsBannerWidgetState extends State<AdsBannerWidget> {
   int activeIndex = 0;
 
   final List<Map<String, String>> adsData = [
-    {
-      "title": "Apple Store",
-      "subtitle": "Find the Apple product and accessories you’re looking for",
-      "lottie": "assets/laptops/Laptop.json",
-    },
-    {
-      "title": "New Arrivals",
-      "subtitle": "Discover the latest gadgets and electronics today",
-      "lottie": "assets/laptops/E-commerce.json ",
-    },
-    {
-      "title": "Special Offer",
-      "subtitle": "Get up to 20% discount on all headsets this month",
-      "lottie": "assets/products/Ecommerce.json",
-    },
+   
   ];
 
   @override

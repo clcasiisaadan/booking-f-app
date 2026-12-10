@@ -19,10 +19,10 @@ class DefaultFirebaseOptions {
     }
   }
 
-  // 🔥 ANDROID CONFIG (MUHIIM)
+  // 🔥 ANDROID CONFIG (Waa la saxay oo la waafajiyay google-services.json)
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyABlrc7V5C0bkqp10-qBqyFF5jiWyOwaFg',
-    appId: '1:804644282422:android:613434f718ec6b44cbb897',
+    apiKey: 'AIzaSyBr65c4Q-Xl25I7oq_sNynv5zAJ4RWk2hA',
+    appId: '1:804644282422:android:2241c914fa2ac562cbb897',
     messagingSenderId: '804644282422',
     projectId: 'sarifle-11095',
     storageBucket: 'sarifle-11095.firebasestorage.app',

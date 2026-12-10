@@ -34,9 +34,12 @@ class ProductCardWidget extends ConsumerWidget {
     // 3. Xogta Product-ka
     final String finalTitle =
         fromFirebase ? title ?? 'No Title' : productList[productIndex!].title;
-    final String finalPrice = fromFirebase
+    final String rawPrice = fromFirebase
         ? price ?? '0'
         : productList[productIndex!].price.toString();
+    final String finalPrice = rawPrice.endsWith('.0')
+        ? rawPrice.substring(0, rawPrice.length - 2)
+        : rawPrice;
     final String finalImage =
         fromFirebase ? image ?? '' : productList[productIndex!].imgUrl;
     final bool isSelected =
@@ -107,7 +110,7 @@ class ProductCardWidget extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      "\$$finalPrice",
+                      "$finalPrice SL SH",
                       style: const TextStyle(
                           fontWeight: FontWeight.w900, fontSize: 14),
                     ),

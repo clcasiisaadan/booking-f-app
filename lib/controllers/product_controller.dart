@@ -1,48 +1,58 @@
-import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../model/product_model.dart';
 
-// 1. PROVIDER-KA WEYN (Global Access)
+// 1. PROVIDER-KA WEYN
 final productNotifierProvider = StateNotifierProvider<ProductNotifier, List<ProductModel>>(
   (ref) => ProductNotifier(),
 );
 
-// 2. PRODUCT NOTIFIER - MAAREEYAHA XAALADDA
 class ProductNotifier extends StateNotifier<List<ProductModel>> {
-  
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+
   ProductNotifier() : super([]) {
-    _loadProductsFromStorage();
+    _listenToProductsFromFirebase();
   }
 
   // 🚀 SHAQADA 1: KU DARISTA ALAABTA (Admin Post)
   Future<void> addProduct(ProductModel product) async {
-    // Generates a new unique ID
-    final newId = _nextId;
-    final newProduct = product.copyWith(pid: newId);
-    
-    // Add to state (at the beginning of the list)
-    state = [newProduct, ...state];
-    await _saveProductsToStorage();
+    try {
+      final String uniqueId = product.id.isNotEmpty && product.id != '1' && product.id != '2' 
+          ? product.id 
+          : DateTime.now().millisecondsSinceEpoch.toString();
+          
+      final newProduct = product.copyWith(
+        pid: uniqueId,
+        id: uniqueId,
+      );
+      
+      // Ku dar Firebase adoo isticmaalaya uniqueId
+      await _db.collection('products').doc(uniqueId).set(newProduct.toJson());
+    } catch (e) {
+      print("Error adding product: $e");
+    }
   }
 
   // 🔄 SHAQADA 2: WAX KA BEDDELKA ALAABTA
   Future<void> editProduct(ProductModel updatedProduct) async {
-    state = [
-      for (final product in state)
-        if (product.pid == updatedProduct.pid) updatedProduct else product,
-    ];
-    await _saveProductsToStorage();
+    try {
+      await _db.collection('products').doc(updatedProduct.pid.toString()).update(updatedProduct.toJson());
+    } catch (e) {
+      print("Error editing product: $e");
+    }
   }
 
-  // 🗑️ SHAQADA 3: TIRITRIDDA ALAABTA
-  Future<void> deleteProduct(int pid) async {
-    state = state.where((p) => p.pid != pid).toList();
-    await _saveProductsToStorage();
+  // 🗑️ SHAQADA 3: TIRITRIDDA ALAABTA (Badelay int unaqday dynamic si uusan ugu dhicin type error)
+  Future<void> deleteProduct(dynamic pid) async {
+    try {
+      await _db.collection('products').doc(pid.toString()).delete();
+    } catch (e) {
+      print("Error deleting product: $e");
+    }
   }
 
   // ➕ SHAQADA 4: KORDHINTA QTY (User interaction)
-  void incrementQty(int pid) {
+  void incrementQty(dynamic pid) {
     state = [
       for (final product in state)
         if (product.pid == pid)
@@ -50,10 +60,12 @@ class ProductNotifier extends StateNotifier<List<ProductModel>> {
         else
           product,
     ];
+    final updatedProduct = state.firstWhere((p) => p.pid == pid, orElse: () => state.first);
+    _updateFirebaseQty(pid, updatedProduct.qty);
   }
 
   // ➖ SHAQADA 5: DHIMISTA QTY
-  void decreaseQty(int pid) {
+  void decreaseQty(dynamic pid) {
     state = [
       for (final product in state)
         if (product.pid == pid)
@@ -61,78 +73,86 @@ class ProductNotifier extends StateNotifier<List<ProductModel>> {
         else
           product,
     ];
+    final updatedProduct = state.firstWhere((p) => p.pid == pid, orElse: () => state.first);
+    _updateFirebaseQty(pid, updatedProduct.qty);
   }
 
   // 🔄 SHAQADA 6: DIB U DAJISTA QTY
-  void resetQty(int pid) {
+  void resetQty(dynamic pid) {
     state = [
       for (final product in state)
         if (product.pid == pid) product.copyWith(qty: 1) else product,
     ];
+    _updateFirebaseQty(pid, 1);
   }
 
-  // Helitaanka ID-ga xiga si toos ah
-  int get _nextId => state.isNotEmpty
-      ? state.map((p) => p.pid).reduce((a, b) => a > b ? a : b) + 1
-      : 1;
-
-  // =========================================================================
-  // 💾 KAYDINTA IYO SOO RARISTA (LOCAL STORAGE)
-  // =========================================================================
-
-  Future<void> _saveProductsToStorage() async {
+  Future<void> _updateFirebaseQty(dynamic pid, int newQty) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final String encodedData = jsonEncode(state.map((p) => p.toJson()).toList());
-      await prefs.setString('all_products_data', encodedData);
+      await _db.collection('products').doc(pid.toString()).update({'qty': newQty});
     } catch (e) {
-      print("Error saving products: $e");
+      print("Error updating qty: $e");
     }
   }
 
-  Future<void> _loadProductsFromStorage() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final String? productString = prefs.getString('all_products_data');
+  // =========================================================================
+  // 🔥 FIREBASE REAL-TIME LISTENER (SNAPSHOTS)
+  // =========================================================================
 
-      if (productString != null && productString.isNotEmpty) {
-        final List<dynamic> decodedData = jsonDecode(productString);
-        state = decodedData.map((item) => ProductModel.fromJson(item)).toList();
-      } else {
-        // Haddii storage-ku maran yahay, soo rari Default Data
+  void _listenToProductsFromFirebase() {
+    try {
+      _db.collection('products').snapshots().listen((snapshot) async {
+        if (snapshot.docs.isNotEmpty) {
+          state = snapshot.docs.map((doc) {
+            final data = doc.data();
+            return ProductModel.fromMap(data, doc.id);
+          }).toList();
+        } else {
+          // Haddii Firebase uu madhan yahay, geli xogta Default-ka ah hal mar
+          final defaults = _defaultProducts();
+          for (var product in defaults) {
+            await _db.collection('products').doc(product.pid.toString()).set(product.toJson());
+          }
+          state = defaults;
+        }
+      }, onError: (e) {
+        print("Error listening to Firebase: $e");
         state = _defaultProducts();
-        await _saveProductsToStorage();
-      }
+      });
     } catch (e) {
-      print("Error loading products: $e");
+      print("Error setting up snapshot listener: $e");
       state = _defaultProducts();
     }
   }
 
-  // Xogta bilowga ah (Mock Data)
   List<ProductModel> _defaultProducts() {
     return [
       ProductModel(
-        pid: 1,
+        pid: '1',
+        id: '1',
         title: 'MacBook Pro M3',
         price: 3415.00,
-        costPrice: 2800.00, // <--- Waxaan ku daray xogtan
+        costPrice: 2800.00,
         shortDescription: 'Laptop-ka ugu awoodda badan.',
         longDescription: 'M3 Chip, 16GB RAM, 512GB SSD.',
-        imgUrl: 'https://cdn-icons-png.flaticon.com/512/3233/3233800.png',
+        imageUrl: 'https://cdn-icons-png.flaticon.com/512/3233/3233777.png',
         category: 'Computers',
+        city: 'Muqdisho',
+        neighborhood: 'Hodan',
         rating: 4.8,
         review: 120,
       ),
       ProductModel(
-        pid: 2,
+        pid: '2',
+        id: '2',
         title: 'iPhone 16 Pro',
         price: 1099.00,
-        costPrice: 850.00, // <--- Waxaan ku daray xogtan
+        costPrice: 850.00,
         shortDescription: 'Cusbooneysiin hore.',
         longDescription: 'Kamarad sare iyo batari cimri dheer.',
-        imgUrl: 'https://cdn-icons-png.flaticon.com/512/3233/3233777.png',
-        category: 'Phones',
+        imageUrl: 'https://cdn-icons-png.flaticon.com/512/3233/3233777.png',
+        category: 'Electronics',
+        city: 'Muqdisho',
+        neighborhood: 'Karan',
         rating: 4.7,
         review: 350,
       ),
